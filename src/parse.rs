@@ -85,6 +85,7 @@ mod html;
 mod inline;
 mod list_flow;
 pub(crate) mod list_indentation;
+mod math;
 mod references;
 mod table_flow;
 pub(crate) use attention::{
@@ -493,6 +494,7 @@ pub(crate) fn mdast(text: &str, options: &markdown::ParseOptions) -> Result<Node
 
 pub(crate) fn parse(source: &Source) -> Result<ParsedDocument, String> {
     let mut parsed = parse_with_math(source, false)?;
+    math::protect(source, &mut parsed);
     if !table_flow::candidates(source, &parsed).is_empty() {
         let recovered = parse_flow_diagnostics(source)?;
         for region in recovered
