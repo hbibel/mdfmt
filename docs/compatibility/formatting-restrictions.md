@@ -72,11 +72,14 @@ and [reflow regressions](../../tests/reflow.rs#L255-L316).
     container end. Other document guards and SAFE-03 still apply.
     [Design](../superpowers/specs/2026-12-24-dollar-math-design.md),
     [plan](../superpowers/plans/2026-12-24-dollar-math.md),
-    commits `aaab4d3` and `b205020`.
+    commits `aaab4d3`, `b205020` and `8403fb4`.
     Native regression coverage: [reflow and directives](../../tests/reflow.rs),
     [blank lines](../../tests/md012.rs), [EOF](../../tests/md047.rs),
     [tabs](../../tests/md010.rs), [fence styles](../../tests/md048.rs)
     and [external formatting](../../tests/code_formatters.rs).
+    All 596 native tests passed on Linux, along with the pinned reflow,
+    MD010, MD012, MD013 and MD048 suites. A separate [MD048 probe](md048.md)
+    identified an existing diagnostic difference inside display math.
     Next review: DOC-02.
 - DOC-02 (Unreviewed) — Colon immediately followed by an ASCII letter anywhere
   in a paragraph's raw source. This catches extension directives such as

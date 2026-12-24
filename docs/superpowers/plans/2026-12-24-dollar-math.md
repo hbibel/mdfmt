@@ -33,7 +33,7 @@ Files: `src/parse.rs`, `src/parse/math.rs` (new).
 Interface: `math::protect(source: &Source, parsed: &mut ParsedDocument)`
 adds positioned protected inline regions using native paragraph ownership.
 
-- [ ] Add parser tests `inline_dollars` and `literal_dollars` asserting
+- [x] Add parser tests `inline_dollars` and `literal_dollars` asserting
   exact source slices, including these cases and code, comments and links:
 
   ```rust
@@ -43,11 +43,11 @@ adds positioned protected inline regions using native paragraph ownership.
   assert!(spans("US$20 to US$30 and $HOME or $PATH").is_empty());
   ```
 
-- [ ] Run `mise exec -- cargo test --lib parse::math`; expect missing spans.
-- [ ] Implement `protect` using a scan per paragraph. Exclude opaque
+- [x] Run `mise exec -- cargo test --lib parse::math`; expect missing spans.
+- [x] Implement `protect` using a scan per paragraph. Exclude opaque
   descendants, index runs by length and apply the spec's priority rules.
   Keep inline protection independent of the diagnostic parse.
-- [ ] Rerun the parser tests and require pass. Commit the parser and tests.
+- [x] Rerun the parser tests and require pass. Commit the parser and tests.
 
 ### Task 2: Formatting and validation
 
@@ -56,7 +56,7 @@ Files: `src/parse.rs`, `src/reflow.rs`, `src/reflow/layout.rs`,
 `tests/code_formatters.rs`. Consume Task 1's ranges. Keep `parse(&Source)
 -> Result<ParsedDocument, String>` as the formatting entry point.
 
-- [ ] Extend the existing two-pass reflow tests. Split the old math and
+- [x] Extend the existing two-pass reflow tests. Split the old math and
   directive regression. Assert the following and exercise multiline spans,
   directives, matched and unclosed fences, and adjacent safe paragraphs:
 
@@ -67,23 +67,23 @@ Files: `src/parse.rs`, `src/reflow.rs`, `src/reflow/layout.rs`,
   check("alpha $$ info\n\nbeta gamma", "alpha $$ info\n\nbeta gamma", 5);
   ```
 
-- [ ] Add MD012 and external formatter tests: preserve internal blank lines
+- [x] Add MD012 and external formatter tests: preserve internal blank lines
   and fake fences while fixing excess blanks and formatting a real fence
   outside math. Check diagnostics with `fix: false`.
-- [ ] Run `mise exec -- cargo test --locked --test reflow --test md012 --test code_formatters --no-fail-fast`;
+- [x] Run `mise exec -- cargo test --locked --test reflow --test md012 --test code_formatters --no-fail-fast`;
   confirm the old guard blocks the expected changes.
-- [ ] Enable native block math for formatting. Retain the old parser for
+- [x] Enable native block math for formatting. Retain the old parser for
   diagnostic input. Remove the dollar branch in `has_unmodeled_syntax`.
   Skip gaps intersecting protected math; ensure specialized edits and
   external code selection respect ownership. Compare protected source and
   structure after reparsing, including newly exposed flow openers.
-- [ ] Rerun the three suites and require pass. Commit the integration.
+- [x] Rerun the three suites and require pass. Commit the integration.
 
 ### Task 3: Evidence and review
 
-- [ ] Run `mise exec -- cargo test --locked`, `mise exec -- cargo fmt --check`,
+- [x] Run `mise exec -- cargo test --locked`, `mise exec -- cargo fmt --check`,
   `mise exec -- cargo clippy --locked --all-targets -- -D warnings` and
   `git diff --check`; require success and review the branch diff.
-- [ ] Record the decision, tests and commit in
+- [x] Record the decision, tests and commit in
   `docs/compatibility/formatting-restrictions.md`. Update `README.md` and
   `docs/compatibility/md013.md` with the revised scope. Commit documentation.
