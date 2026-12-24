@@ -117,6 +117,7 @@ def run(arguments, *, environment=None, timeout=600):
     job = create_windows_job() if os.name == "nt" else None
     launched = [sys.executable, str(Path(__file__).resolve()), "--contained-command", job[2], *arguments] if job else arguments
     process = None
+    group_terminated = False
     # Build logs are files, so inherited handles cannot prolong timeout cleanup.
     with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
         try:
@@ -131,6 +132,7 @@ def run(arguments, *, environment=None, timeout=600):
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
+                group_terminated = True
             try:
                 process.wait(timeout=1)
             except subprocess.TimeoutExpired as error:
@@ -139,7 +141,7 @@ def run(arguments, *, environment=None, timeout=600):
         finally:
             if job:
                 job[0].CloseHandle(job[1])
-            elif process:
+            elif process and not group_terminated:
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:

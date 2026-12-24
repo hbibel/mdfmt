@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,6 +169,25 @@ class NativeReleaseTests(unittest.TestCase):
         self.assertTrue(ready.is_file(), "timeout control did not launch its descendant")
         time.sleep(1.8)
         self.assertFalse(marker.exists(), "timed-out build descendant continued modifying its directory")
+
+    @unittest.skipUnless(os.name == "posix", "requires Unix process groups")
+    def test_build_timeout_survives_exiting_group(self):
+        spec = importlib.util.spec_from_file_location("mdfmt_release_timeout", ROOT / "tools/release.py")
+        release = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(release)
+        kill_group = os.killpg
+        signaled = False
+
+        def signal_group(pid, signal):
+            nonlocal signaled
+            if signaled:
+                raise PermissionError("Darwin can reject a second signal to an exiting group")
+            kill_group(pid, signal)
+            signaled = True
+
+        with patch.object(release.os, "killpg", side_effect=signal_group):
+            with self.assertRaises(subprocess.TimeoutExpired):
+                release.run([sys.executable, "-c", "import time; time.sleep(5)"], timeout=0.1)
 
     def test_build_runner_captures_output_and_preserves_failure(self):
         spec = importlib.util.spec_from_file_location("mdfmt_release_output", ROOT / "tools/release.py")
