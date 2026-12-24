@@ -36,6 +36,22 @@ fn formatting_math_does_not_change_diagnostic_code_classification() {
 }
 
 #[test]
+fn price_before_parenthesized_tex_keeps_formula_tabs() {
+    fixed(
+        "Pay $5 for ($\\alpha\t+ β$).\n\none\ttwo",
+        "Pay $5 for ($\\alpha\t+ β$).\n\none two",
+        json!(true),
+    );
+}
+
+#[test]
+fn suffixes_after_closing_punctuation_keep_formula_tabs() {
+    for input in ["See $f(x\t+ y)$2.", "$x^{a\t+ b}$th"] {
+        fixed(input, input, json!(true));
+    }
+}
+
+#[test]
 fn tab_runs_use_configured_multiplier_not_visual_tab_stops() {
     for (input, expected, options) in [
         ("alpha\tbeta\n", "alpha beta\n", json!(true)),

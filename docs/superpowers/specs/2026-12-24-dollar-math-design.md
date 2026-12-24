@@ -43,11 +43,16 @@ metadata. Match complete dollar runs of equal length. For a single `$`:
 
 Builder's tie-breaks: consider adjacent unescaped single markers in a
 paragraph. Prefer clear pairs, then pairs padded on both sides, then
-remaining plausible matches, leftmost first within each class. Thus
+remaining plausible matches, leftmost first within each class. Give
+lowest priority to closing just after an opening bracket or between
+punctuation and a TeX command: `Pay $5 for ($\alpha + β$)` must leave the
+second marker free to open the expression. Thus
 `Pay $5 for $ x + y $` protects the padded expression. Protect intraword
 `a$x + y$b` and `$x + y$2` conservatively. Two prefix uses such as
 `US$20 to US$30` or `$HOME and $PATH` remain text when the second marker
-starts another amount or variable. Treat longer matching runs as opaque.
+starts another amount or variable. A closing bracket before a suffix,
+as in `$f(x + y)$2`, does not imply a second prefix. Treat longer matching
+runs as opaque.
 
 Preserve inline spans byte-for-byte, allowing wrapping on either side.
 Keep the existing paragraph exclusion for multiline protected spans.

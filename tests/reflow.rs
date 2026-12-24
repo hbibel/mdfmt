@@ -308,6 +308,24 @@ fn dollar_prose_wraps_without_splitting_formulas() {
 }
 
 #[test]
+fn price_before_parenthesized_tex_keeps_formula_breaks() {
+    let input = "Pay $5 for ($\\alpha +\nβ$).";
+    check(input, input, 40);
+    check(
+        r"Pay $5 for ($\alpha + β$).",
+        "Pay $5 for\n($\\alpha + β$).",
+        15,
+    );
+}
+
+#[test]
+fn suffixes_after_closing_punctuation_keep_formula_breaks() {
+    for input in ["See $f(x +\ny)$2.", "$x^{a +\nb}$th"] {
+        check(input, input, 40);
+    }
+}
+
+#[test]
 fn math_protection_ends_at_its_own_boundary() {
     for protected in [
         "$$ alpha beta gamma $$",
