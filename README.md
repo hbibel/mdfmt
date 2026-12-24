@@ -89,9 +89,12 @@ syntax are left alone. Non-breaking spaces, hard breaks, tables, code blocks, an
 protected inline content are not rewritten. If reparsing detects a structural or
 protected-content change, the document's wrapping batch is discarded. Unavoidable
 long tokens can remain MD013 findings according to the configured lint exceptions.
+
 Prices such as `$20 to $30` and shell variables such as `$HOME` wrap as prose.
 mdfmt keeps inline math like `$x + y$` whole and preserves `$$` math blocks.
 Ambiguous pairs such as `$ x + y $` can stay together even in ordinary prose.
+An unclosed math block extends to the end of its container or the document.
+Lint rules can still report findings inside protected math.
 Non-comment HTML or a paragraph containing a colon immediately followed by an
 ASCII letter can still prevent wrapping throughout a document.
 
@@ -122,6 +125,7 @@ does not detect hardlink aliases.
 - [Acceptance examples](docs/compatibility/acceptance.json)
 - [Audit verification](docs/compatibility/verification.md)
 - [Parser evaluation](docs/compatibility/parser-evaluation.md)
+- [Formatting restrictions](docs/compatibility/formatting-restrictions.md)
 
 ## Development
 
@@ -139,9 +143,9 @@ mise exec -- cargo clippy --all-targets -- -D warnings
 
 Tests cover preservation, source positions, protected regions, localized edits,
 idempotence, CLI streams, safe replacement, configuration and file selection.
-Implemented-rule suites exercise applicable formatting acceptance examples
-and pinned upstream diagnostics. Other-rule and external-formatter examples remain future
-contracts, not completed rule tests.
+The MD013 and MD026 suites run applicable formatting acceptance examples.
+Separate tests cover pinned upstream diagnostics and
+[external formatter execution and failure handling](docs/compatibility/code-formatters.md).
 The parser evaluation documents a separate pinned Node development oracle; Node
 is not needed to build or run mdfmt.
 

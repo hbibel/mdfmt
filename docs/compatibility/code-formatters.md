@@ -13,7 +13,10 @@ report `formatter-skipped` until a bounded transport is implemented and verified
 Both fix controls must allow edits, MD013 must be enabled with code checking,
 and the complete original native fence must have MD013 permission. Unlabeled,
 unsupported, extra-info, indented, unclosed or uncertain/recovered-only fences
-remain unchanged without execution. Conservative unmodeled-syntax guards remain.
+remain unchanged without execution. Apparent code fences inside display math
+never reach external tools. Eligible fences elsewhere in the same document
+can still run. Other [document-wide checks](formatting-restrictions.md#document-wide-checks-9)
+still apply.
 Python-style comments are literal data; recognized HTML markdownlint directives
 retain pinned semantics, including inside code strings, and can prevent edits.
 
@@ -62,10 +65,13 @@ failure. Final ordinary findings, including MD013, remain authoritative.
 ## Evidence
 
 Five runner/adapter tests failed on missing APIs before implementation; six
-initial integration tests then failed on the missing opt-in API. There are now
-six runner tests and nine integration tests, with 554 complete optimized tests
-passing across 74 targets, fmt/clippy/diff clean. Cases include concurrent full
-pipes, partial failures, missing programs, blocked stdin, descendant-held output,
+initial integration tests then failed on the missing opt-in API. That milestone
+had six runner tests and nine integration tests, with 554 optimized tests
+passing across 74 targets. DOC-01 added a
+[tenth integration test](../../tests/code_formatters.rs#L78-L93) that checks
+which fences reach the formatter when a document contains math.
+Cases include concurrent full pipes, partial failures, missing programs,
+blocked stdin, descendant-held output,
 invalid/empty/NUL/unstable/oversized output, production5s timeout, unsafe fences,
 body/width caps, aliases, both fix controls, warning exits, physical newline/BOM
 variants, root/list/quote/nesting, exact prefix-width argv and input payloads,
@@ -107,5 +113,5 @@ application exposure or silent baseline upgrade is inferred.
 ```sh
 mise exec -- cargo test --release --all-targets --jobs 2
 mise exec -- cargo run -- --format-code --check document.md
-npm run test:code-formatters --prefix tools/parser-oracle
+npm run test:code-formatters --prefix tools/parser-oracle -- --binary ../../target/debug/mdfmt
 ```

@@ -86,12 +86,25 @@ npm run test:reflow --prefix tools/parser-oracle
 npm run test:reflow-scaling --prefix tools/parser-oracle
 ```
 
-Because native GFM cannot validate upstream extensions, contextual whitespace,
-list, thematic-break repairs and reflow are withheld if any paragraph contains `$` or a colon immediately
-followed by an ASCII letter. It also preserves documents containing non-comment
-HTML, including inline tags whose content may be whitespace-sensitive. These
-deliberately broad guards can withhold wrapping for ordinary prose too; precise
-extension and HTML boundaries remain future work.
+## Dollar-delimited math and remaining document guards
+
+The [formatting parser](../../src/parse.rs#L494-L508) uses native math flow
+for display blocks. An unclosed block extends to the end of its container
+or the document. In paragraphs and headings, the [inline scanner](../../src/parse/math.rs)
+protects matching dollar spans. Prose can wrap around a single-line formula.
+A multiline formula keeps its paragraph out of reflow.
+
+The [DOC-01 policy](../superpowers/specs/2026-12-24-dollar-math-design.md)
+intentionally allows wrapping between prices in `$20 to $30`. In
+`Pay $5 for $x + y$`, only `$x + y$` is protected. The pinned upstream
+parser pairs the first two dollar signs in both examples. Diagnostics
+retain their rule-specific GFM or math-aware views, so protected content
+can still produce findings. See [MD048](md048.md) for a known difference.
+
+Non-comment HTML and a colon immediately followed by an ASCII letter in
+a paragraph can still prevent reflow, contextual whitespace edits, list
+repairs and thematic-break changes throughout the document. See
+[DOC-02 and DOC-03](formatting-restrictions.md#document-wide-checks-9).
 
 ## Tabbed container boundaries
 

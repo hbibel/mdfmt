@@ -40,6 +40,11 @@ Pin exact upstream reference versions during the compatibility audit; do not
 claim compatibility with an unversioned moving target. Match rule options and
 configuration semantics, not necessarily upstream's exact choice of edits.
 
+[DOC-01](2026-12-24-dollar-math-design.md) records an approved formatting
+difference: prices and shell variables can wrap as prose even when upstream
+pairs their dollar signs as math. Preserve formulas locally and keep
+diagnostic parsing independent of this formatting decision.
+
 Audit JSON/JSONC, YAML, and explicitly loaded TOML, with upstream discovery,
 precedence, inheritance, `extends`, overrides, aliases, tags, inline directives,
 and file selection semantics. TOML discovery must not be invented where upstream

@@ -19,7 +19,7 @@ upstream sources. An unreviewed entry does not reopen an approved requirement.
 > input it also blocks. Discuss whether to retain, relax, remove or defer it.
 > Record the decision, reasons and next step under that ID.
 
-Suggested first reviews: DOC-01, DOC-02, DOC-03, SAFE-03, DOC-06/07,
+Suggested next reviews: DOC-02, DOC-03, SAFE-03, DOC-06/07,
 DOC-08/09, PAR-03–06, then DOC-04/05. These can affect unrelated content.
 Continue through the remaining entries in document order. Group related checks
 when useful, but record a result for each ID.
@@ -52,19 +52,20 @@ when useful, but record a result for each ID.
   MD023, MD027, MD029, MD030, MD031, MD032, MD035, MD048, MD049, MD050 and
   MD058. MD019, MD021, MD026, MD047 and MD051 can still apply.
 - DOC-06–09 stop all rule edits and external formatting. The
-  [pipeline](../../src/pipeline.rs#L101-L130) and the other
+  [pipeline](../../src/pipeline.rs#L112-L141) and the other
   [formatting stages](../../src/lib.rs#L300-L479) check for uncertain list or
   quote boundaries. A diagnostic-only reparse cannot authorize a repair.
 
 DOC-04/05 use a separate protection mechanism. In all three cases, enabled
 rules can still report findings. See the [parser evidence](parser-evaluation.md)
-and [reflow regressions](../../tests/reflow.rs#L255-L316).
+and [reflow regressions](../../tests/reflow.rs#L255-L382).
 
-- DOC-01 (Implemented and verified) — Dollar sign in any parsed paragraph. A single `$`
-  suffices, without a closing delimiter. The formatting parser cannot validate
-  math boundaries. `$10`, `\$5`, `$HOME` and dollar signs inside inline code
-  also block wrapping in unrelated paragraphs. A fenced code body alone is
-  outside this paragraph scan. See PAR-04 and PRO-03.
+- DOC-01 (Implemented and verified) — Dollar signs now trigger
+  [local math protection](parser-evaluation.md#dollar-delimited-math-and-remaining-document-guards).
+  At baseline, the formatter could not validate math boundaries. A single
+  `$` anywhere in a paragraph blocked wrapping throughout the document,
+  even in `$10`, `\$5`, `$HOME` or inline code. Fenced code bodies were
+  outside the paragraph scan. See PAR-04 and PRO-03.
   - 2026-12-24 — Relax. The user accepted a formatting divergence because
     upstream pairs the dollar signs in `$20 to $30`, and in `Pay $5 for $x + y$`
     it pairs the price with the formula opener. Keep diagnostics independent.
@@ -78,7 +79,7 @@ and [reflow regressions](../../tests/reflow.rs#L255-L316).
     [tabs](../../tests/md010.rs), [fence styles](../../tests/md048.rs)
     and [external formatting](../../tests/code_formatters.rs).
     All 596 native tests passed on Linux, along with the pinned reflow,
-    MD010, MD012, MD013 and MD048 suites. A separate [MD048 probe](md048.md)
+    MD010, MD012, MD013, MD047 and MD048 suites. A separate [MD048 probe](md048.md)
     identified an existing diagnostic difference inside display math.
     Next review: DOC-02.
 - DOC-02 (Unreviewed) — Colon immediately followed by an ASCII letter anywhere
@@ -91,7 +92,7 @@ and [reflow regressions](../../tests/reflow.rs#L255-L316).
   even `<br>` or `<kbd>Enter</kbd>` blocks unrelated fixes. An HTML-looking
   string inside code is not itself an HTML node. See PRO-08.
 - DOC-04 (Unreviewed) — U+2028 LINE SEPARATOR anywhere adds a
-  [protected region over the entire source](../../src/parse.rs#L616-L622).
+  [protected region over the entire source](../../src/parse.rs#L632-L638).
   JavaScript and native multiline matching can disagree about line starts.
   Even a separator inside a literal can prevent ordinary reflow elsewhere.
 - DOC-05 (Unreviewed) — U+2029 PARAGRAPH SEPARATOR triggers the same guard
@@ -120,7 +121,7 @@ and [reflow regressions](../../tests/reflow.rs#L255-L316).
 ## Paragraph reflow checks (11)
 
 These checks skip an entire MD013 paragraph. A paragraph can contain several
-physical lines in a list or quote. See [layout eligibility](../../src/reflow/layout.rs#L25-L75),
+physical lines in a list or quote. See [layout eligibility](../../src/reflow/layout.rs#L25-L81),
 [reflow permissions](../../src/reflow.rs#L12-L59) and
 [MD013 evidence](md013.md). A later rejection of all proposed wraps is SAFE-03.
 
@@ -128,14 +129,14 @@ physical lines in a list or quote. See [layout eligibility](../../src/reflow/lay
   fixes. Even `alpha\tbeta` prevents wrapping because tab width and indentation
   are context-dependent. See RULE-05 and DOC-06/07.
 - PAR-02 (Unreviewed) — The paragraph overlaps a table range, including a
-  [recovered table](../../src/parse.rs#L494-L517). Wrapping could split a row
+  [recovered table](../../src/parse.rs#L510-L533). Wrapping could split a row
   that the ordinary parse classified as prose. See PRO-02.
 - PAR-03 (Unreviewed) — A link or reference link spans lines, for example
   `[multi\nline](url)`. Repacking the paragraph could change link source or
   continuation prefixes. Even text before and after the link stays put.
-- PAR-04 (Unreviewed) — An inline code span crosses a line ending. The source
+- PAR-04 (Unreviewed) — Inline code or math crosses a line ending. The source
   line break and indentation belong to the literal, even if it renders on one
-  line. Compare single-line code in PRO-04.
+  line. Compare single-line spans in PRO-04.
 - PAR-05 (Unreviewed) — An image, emphasis, strong, strikethrough or other
   protected inline region spans lines. Delimiters and embedded prefixes
   cannot be treated as plain text gaps. Hard breaks are exempt (PRO-10).
@@ -165,8 +166,8 @@ physical lines in a list or quote. See [layout eligibility](../../src/reflow/lay
 
 These entries describe what ordinary text edits and reflow leave intact.
 Dedicated rules can have narrower permission. See the
-[parser mapping](../../src/parse.rs#L578-L615), [edit boundaries](../../src/edit.rs#L48-L108)
-and [layout gaps](../../src/reflow/layout.rs#L67-L118). An indivisible token
+[parser mapping](../../src/parse.rs#L594-L631), [edit boundaries](../../src/edit.rs#L48-L108)
+and [layout gaps](../../src/reflow/layout.rs#L76-L132). An indivisible token
 can exceed the width; ordinary text around it can still wrap.
 
 - PRO-01 (Unreviewed) — Recognized front matter is metadata, not Markdown
@@ -178,9 +179,11 @@ can exceed the width; ordinary text around it can still wrap.
   outside the table are a separate decision (PAR-02, RULE-17).
 - PRO-03 (Unreviewed) — Fenced and indented code bodies retain literal content
   and indentation. The fence markers and optional body formatting have
-  separate permissions (RULE-14, CODE-01–12).
-- PRO-04 (Unreviewed) — Inline code is indivisible. A space in a command or
-  string is not a wrapping opportunity. Multiline spans also trigger PAR-04.
+  separate permissions (RULE-14, CODE-01–12). Display math stays literal,
+  including apparent code fences inside it (DOC-01).
+- PRO-04 (Unreviewed) — Inline code and math are indivisible. Spaces inside
+  commands or formulas cannot be used to wrap the surrounding prose.
+  Multiline spans also trigger PAR-04.
 - PRO-05 (Unreviewed) — Keep inline and reference links and images whole.
   Preserve labels, destinations and titles; never convert inline links to
   references to satisfy width. See PAR-03 and the narrow RULE-16 exception.
@@ -211,8 +214,8 @@ can exceed the width; ordinary text around it can still wrap.
 These are conditional repairs. The [formatting pipeline](../../src/lib.rs#L180-L483)
 has edit paths for 25 built-in rules. The other 28 only diagnose; see the
 [rule inventory](rules.json). For individual MD rules, the matching
-`tests/mdNNN.rs` contains regression cases. DOC-01–09 and CFG-01–06 can
-prevent otherwise eligible repairs.
+`tests/mdNNN.rs` contains regression cases. DOC-02–09 and CFG-01–06 can
+prevent otherwise eligible repairs. DOC-01 protects math locally.
 
 - RULE-01 (Unreviewed) — [MD003](../../src/md003.rs#L140-L229) skips multiline
   heading content, mismatched source, tabbed prefixes and line-count changes
@@ -261,11 +264,11 @@ prevent otherwise eligible repairs.
   three identical `*`, `-` or `_` markers with optional spaces/tabs. A
   replacement such as `---` can become a setext underline or metadata
   delimiter. See RULE-02 and SAFE-04.
-- RULE-13 (Unreviewed) — [MD047](../../src/md047.rs#L88-L120) withholds an
-  EOF newline at metadata, a table, a generic protected node, HTML other than
-  a closed comment, or code without a proven closing fence. The newline could
-  become part of the protected content. See DOC-04/05.
-- RULE-14 (Unreviewed) — [MD048](../../src/md048.rs#L110-L165) rejects
+- RULE-13 (Unreviewed) — [MD047](../../src/md047.rs#L89-L121) withholds an
+  EOF newline at metadata, a table, a generic protected node or HTML other
+  than a closed comment. Code and display math require a proven closing fence.
+  The newline could become part of the protected content. See DOC-04/05.
+- RULE-14 (Unreviewed) — [MD048](../../src/md048.rs#L119-L174) rejects
   backtick conversion when the info contains backticks, or any conversion
   that absorbs an adjacent info character. Both changed ends need permission;
   the code, language and container must survive reparsing. See PRO-03.
@@ -382,7 +385,7 @@ code and front matter. An omitted rule list targets all rules for a toggle.
 
 - CFG-01 (Unreviewed) — `fix: false` in resolved configuration or
   `FormatOptions` stops edits, including external formatting, while retaining
-  enabled diagnostics. [Fix controls](../../src/pipeline.rs#L109-L116) are
+  enabled diagnostics. [Fix controls](../../src/pipeline.rs#L120-L127) are
   distinct from `--check`, which computes changes without writing them.
 - CFG-02 (Unreviewed) — Effective disabled rules have no fixes or findings on
   affected lines. [Rule settings](../../src/config/rules.rs) include defaults,

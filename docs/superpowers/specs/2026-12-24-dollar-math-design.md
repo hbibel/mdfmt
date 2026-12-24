@@ -10,7 +10,7 @@ add escapes, change delimiters, or introduce a configuration option.
 - Keep the document-wide guard: even `Costs $5` disables unrelated repairs.
 - Use the upstream parser for everything: the pinned
   [markdownlint parser](https://github.com/DavidAnson/markdownlint/blob/b67636d47f335cf124990faae4a72c5e9fadd613/lib/micromark-parse.mjs#L73)
-  enables micromark math with defaults. A probe of those extension versions
+  enables micromark math with defaults. A probe with markdownlint 0.42.0
   paired `$20 to $` in `$20 to $30` and `$5 for $` in `Pay $5 for $x + y$`.
   This would expose the actual formula to wrapping.
 - Chosen: use Markdown block boundaries and local inline protection, with
@@ -27,7 +27,8 @@ block ends with its container or the document. Preserve the whole block,
 including blank lines and apparent Markdown or code inside. A same-line
 `$$x + y$$` is protected inline.
 
-Within one paragraph, count consecutive backslashes: odd escapes a dollar.
+Within each paragraph or heading, an odd number of consecutive backslashes
+escapes a dollar.
 Ignore dollars owned by literal code, links, images, HTML comments and
 other opaque Markdown. Respect the existing protection of tables and
 metadata. Match complete dollar runs of equal length. For a single `$`:
@@ -41,8 +42,8 @@ metadata. Match complete dollar runs of equal length. For a single `$`:
   with upstream syntax. Give clear formulas precedence over ambiguous
   pairs. Leave unmatched single dollars as text.
 
-Builder's tie-breaks: consider adjacent unescaped single markers in a
-paragraph. Prefer clear pairs, then pairs padded on both sides, then
+Consider adjacent unescaped single markers in the same paragraph or heading.
+Prefer clear pairs, then pairs padded on both sides, then
 remaining plausible matches, leftmost first within each class. Give
 lowest priority to closing just after an opening bracket or between
 punctuation and a TeX command: `Pay $5 for ($\alpha + β$)` must leave the
