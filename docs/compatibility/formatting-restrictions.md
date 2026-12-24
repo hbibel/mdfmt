@@ -46,7 +46,7 @@ when useful, but record a result for each ID.
 
 [Parser checks](../../src/parse.rs#L220-L388) distinguish two scopes:
 
-- DOC-01–03 stop 20 fixes across the document and prevent
+- DOC-02–03 (also DOC-01 at baseline) stop 20 fixes across the document and prevent
   [external code formatting](../../src/code_formatters/fences.rs#L60-L67).
   They affect MD003, MD004, MD005, MD007, MD009, MD010, MD012, MD013, MD022,
   MD023, MD027, MD029, MD030, MD031, MD032, MD035, MD048, MD049, MD050 and
@@ -60,11 +60,24 @@ DOC-04/05 use a separate protection mechanism. In all three cases, enabled
 rules can still report findings. See the [parser evidence](parser-evaluation.md)
 and [reflow regressions](../../tests/reflow.rs#L255-L316).
 
-- DOC-01 (Unreviewed) — Dollar sign in any parsed paragraph. A single `$`
+- DOC-01 (Implemented and verified) — Dollar sign in any parsed paragraph. A single `$`
   suffices, without a closing delimiter. The formatting parser cannot validate
   math boundaries. `$10`, `\$5`, `$HOME` and dollar signs inside inline code
   also block wrapping in unrelated paragraphs. A fenced code body alone is
   outside this paragraph scan. See PAR-04 and PRO-03.
+  - 2026-12-24 — Relax. The user accepted a formatting divergence because
+    upstream pairs the dollar signs in `$20 to $30`, and in `Pay $5 for $x + y$`
+    it pairs the price with the formula opener. Keep diagnostics independent.
+    Preserve math locally, including unclosed display blocks through their
+    container end. Other document guards and SAFE-03 still apply.
+    [Design](../superpowers/specs/2026-12-24-dollar-math-design.md),
+    [plan](../superpowers/plans/2026-12-24-dollar-math.md),
+    commits `aaab4d3` and `b205020`.
+    Native regression coverage: [reflow and directives](../../tests/reflow.rs),
+    [blank lines](../../tests/md012.rs), [EOF](../../tests/md047.rs),
+    [tabs](../../tests/md010.rs), [fence styles](../../tests/md048.rs)
+    and [external formatting](../../tests/code_formatters.rs).
+    Next review: DOC-02.
 - DOC-02 (Unreviewed) — Colon immediately followed by an ASCII letter anywhere
   in a paragraph's raw source. This catches extension directives such as
   `:::note`, but also `docker:latest`, `:smile:` and `mailto:hello@example.org`
@@ -309,7 +322,7 @@ and [interaction tests](../../tests/formatting_conflicts.rs).
 ## External code formatting (12)
 
 The [optional code stage](../../src/code_formatters/mod.rs#L62-L155) runs
-after ordinary Markdown formatting. DOC-01–03 and DOC-06–09 can prevent
+after ordinary Markdown formatting. DOC-02–03 and DOC-06–09 can prevent
 selection altogether. Ineligible fences are generally skipped silently;
 execution failures preserve the body and produce warnings. See the
 [formatter contract](code-formatters.md) and [tests](../../tests/code_formatters.rs).

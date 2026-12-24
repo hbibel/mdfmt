@@ -89,9 +89,11 @@ syntax are left alone. Non-breaking spaces, hard breaks, tables, code blocks, an
 protected inline content are not rewritten. If reparsing detects a structural or
 protected-content change, the document's wrapping batch is discarded. Unavoidable
 long tokens can remain MD013 findings according to the configured lint exceptions.
-Documents with non-comment HTML, or paragraphs containing `$` or a colon followed
-by an ASCII letter, are conservatively preserved until HTML, math, and directive
-boundaries are modeled. This also leaves some ordinary prose unwrapped.
+Prices such as `$20 to $30` and shell variables such as `$HOME` wrap as prose.
+mdfmt keeps inline math like `$x + y$` whole and preserves `$$` math blocks.
+Ambiguous pairs such as `$ x + y $` can stay together even in ordinary prose.
+Non-comment HTML or a paragraph containing a colon immediately followed by an
+ASCII letter can still prevent wrapping throughout a document.
 
 Writes reject symlinks and, on Unix, multiply linked files. Replacement preserves
 ordinary permissions and rejects observed changes since reading. It does not
