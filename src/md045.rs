@@ -1,7 +1,7 @@
 use crate::{
     Diagnostic, Source,
     config::{DocumentConfig, js_space},
-    parse::{ParsedDocument, RegionKind, label_end, parse},
+    parse::{ParsedDocument, RegionKind, label_end, parse_gfm},
 };
 use markdown::mdast::Node;
 use std::ops::Range;
@@ -51,7 +51,7 @@ fn selected(source: &Source, parsed: &ParsedDocument) -> Vec<Candidate> {
     };
     if source.text().contains('\t') {
         let (expanded, offsets) = crate::parse::expanded_tabs(source);
-        let Ok(parsed) = parse(&expanded) else {
+        let Ok(parsed) = parse_gfm(&expanded) else {
             return vec![];
         };
         return select(&parsed)

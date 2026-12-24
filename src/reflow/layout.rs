@@ -27,6 +27,15 @@ impl Layout {
         let mut paragraphs: Vec<Paragraph> = vec![];
         let mut owners = vec![None; parsed.regions.len()];
         let mut blocked = vec![false; parsed.regions.len()];
+        // Math spans can cross several native text nodes and their children.
+        let mut inline: Vec<_> = parsed
+            .regions
+            .iter()
+            .filter(|r| r.kind == RegionKind::InlineCode)
+            .map(|r| r.span.clone())
+            .collect();
+        inline.sort_by_key(|s| s.start);
+        let mut inline = inline.into_iter().peekable();
         let mut tables: Vec<_> = parsed
             .regions
             .iter()
@@ -94,6 +103,10 @@ impl Layout {
                     }
                 }
                 if start <= paragraph.span.start || cursor >= paragraph.span.end {
+                    continue;
+                }
+                while inline.next_if(|s| s.end <= start).is_some() {}
+                if inline.peek().is_some_and(|s| s.start < cursor) {
                     continue;
                 }
                 let literal = &source.text()[start..cursor];

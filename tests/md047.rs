@@ -56,6 +56,8 @@ fn safe_final_newlines_use_the_local_terminator_and_are_idempotent() {
         ("- hello", "- hello\n"),
         ("> hello", "> hello\n"),
         ("```\ncode\n```", "```\ncode\n```\n"),
+        ("$$\nx\n$$", "$$\nx\n$$\n"),
+        ("> $$$\n> x\n> $$$$", "> $$$\n> x\n> $$$$\n"),
     ] {
         let config = config(json!(true));
         let result = format_with_config(input, &FormatOptions::default(), &config).unwrap();
@@ -65,6 +67,15 @@ fn safe_final_newlines_use_the_local_terminator_and_are_idempotent() {
             format_with_config(&result.output, &FormatOptions::default(), &config).unwrap();
         assert_eq!(second.output, result.output);
         assert!(second.edits.is_empty());
+    }
+}
+
+#[test]
+fn eof_inside_unclosed_math_is_protected() {
+    for input in ["$$\nx", "$$$\nx\n$$", "    $$\n    $$"] {
+        let result =
+            format_with_config(input, &FormatOptions::default(), &config(json!(true))).unwrap();
+        assert_eq!(result.output, input);
     }
 }
 

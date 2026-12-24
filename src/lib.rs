@@ -477,7 +477,7 @@ fn formatting_pass(
     result.output =
         edit::apply_authorized_edits(before_eof, before_eof_parsed, eof_edits.clone(), &eof_edits)?;
     result.edits = stabilize::compose(source, &result.edits, &eof_edits, origins)?;
-    let snapshot = context.snapshot(&result.output)?;
+    let snapshot = context.into_diagnostics(&result.output)?;
     let output = &snapshot.source;
     let parsed = &snapshot.parsed;
     let document = &snapshot.document;

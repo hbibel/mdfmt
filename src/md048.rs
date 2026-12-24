@@ -13,9 +13,14 @@ struct Fence {
     body: Range<usize>,
 }
 
-fn fences(source: &Source) -> Vec<Fence> {
+fn fences(source: &Source, for_fix: bool) -> Vec<Fence> {
     let (expanded, offsets) = crate::parse::expanded_tabs(source);
-    let Ok(parsed) = parse(&expanded) else {
+    let parser = if for_fix {
+        parse
+    } else {
+        crate::parse::parse_gfm
+    };
+    let Ok(parsed) = parser(&expanded) else {
         return vec![];
     };
     let mut output = vec![];
@@ -79,10 +84,14 @@ fn style(marker: u8) -> &'static str {
     if marker == b'`' { "backtick" } else { "tilde" }
 }
 
-fn findings(source: &Source, document: &DocumentConfig) -> Vec<(Fence, u8, Severity)> {
+fn findings(
+    source: &Source,
+    document: &DocumentConfig,
+    for_fix: bool,
+) -> Vec<(Fence, u8, Severity)> {
     let mut expected = None;
     let mut output = vec![];
-    for fence in fences(source) {
+    for fence in fences(source, for_fix) {
         let line = source.position(fence.opening.start).unwrap().line;
         let Some(state) = document.state("MD048", line) else {
             continue;
@@ -116,7 +125,7 @@ pub(crate) fn propose(
         return vec![];
     }
     let mut edits = vec![];
-    for (fence, target, _) in findings(source, document) {
+    for (fence, target, _) in findings(source, document, true) {
         if (target == b'`' && source.text()[fence.info.clone()].contains('`'))
             || source.text()[fence.info.clone()].starts_with(char::from(target))
             || !document.allows_source("MD048", fence.opening.clone(), source)
@@ -169,7 +178,7 @@ pub(crate) fn diagnose(
     _parsed: &ParsedDocument,
     document: &DocumentConfig,
 ) -> Vec<Diagnostic> {
-    findings(source, document)
+    findings(source, document, false)
         .into_iter()
         .map(|(fence, expected, severity)| {
             let actual = source.text().as_bytes()[fence.opening.start];

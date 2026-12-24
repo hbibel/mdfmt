@@ -1,7 +1,7 @@
 use crate::{
     Diagnostic, Source,
     config::DocumentConfig,
-    parse::{ParsedDocument, RegionKind, parse},
+    parse::{ParsedDocument, RegionKind, parse_gfm},
 };
 
 fn blank_lines(source: &Source, parsed: &ParsedDocument) -> Vec<usize> {
@@ -41,7 +41,7 @@ pub(crate) fn diagnose(
 ) -> Vec<Diagnostic> {
     let lines = if source.text().contains('\t') {
         let (expanded, _) = crate::parse::expanded_tabs(source);
-        match parse(&expanded) {
+        match parse_gfm(&expanded) {
             Ok(parsed) => blank_lines(&expanded, &parsed),
             Err(_) => vec![],
         }

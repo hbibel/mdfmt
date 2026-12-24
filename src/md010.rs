@@ -13,7 +13,7 @@ struct CodeRange {
 
 fn code_ranges(source: &Source) -> Vec<CodeRange> {
     let (expanded, offsets) = crate::parse::expanded_tabs(source);
-    let Ok(parsed) = parse(&expanded) else {
+    let Ok(parsed) = crate::parse::parse_gfm(&expanded) else {
         return vec![];
     };
     parsed

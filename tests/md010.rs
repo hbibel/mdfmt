@@ -22,6 +22,20 @@ fn fixed(input: &str, expected: &str, options: Value) {
 }
 
 #[test]
+fn formatting_math_does_not_change_diagnostic_code_classification() {
+    let input = "Price $5 and $x\t+ y$\n\nplain\ttext\n";
+    let options = json!({"code_blocks":false});
+    let report = format_with_config(
+        input,
+        &FormatOptions { fix: false },
+        &config(options.clone()),
+    )
+    .unwrap();
+    assert_eq!(report.diagnostics.len(), 2);
+    fixed(input, "Price $5 and $x\t+ y$\n\nplain text\n", options);
+}
+
+#[test]
 fn tab_runs_use_configured_multiplier_not_visual_tab_stops() {
     for (input, expected, options) in [
         ("alpha\tbeta\n", "alpha beta\n", json!(true)),

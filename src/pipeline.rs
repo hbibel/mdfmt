@@ -98,6 +98,17 @@ impl<'config> Context<'config> {
         Ok(self.current.as_ref().unwrap())
     }
 
+    pub fn into_diagnostics(mut self, text: &str) -> Result<Snapshot, ProcessingError> {
+        self.snapshot(text)?;
+        let mut snapshot = self.current.unwrap();
+        if text.contains('$') {
+            // Some rules consume plain GFM and others use a recovered micromark view.
+            // Neither should inherit the formatter's dollar heuristics.
+            snapshot.parsed = parse::parse_gfm(&snapshot.source).map_err(ProcessingError::Parse)?;
+        }
+        Ok(snapshot)
+    }
+
     pub fn process(
         &mut self,
         text: &str,

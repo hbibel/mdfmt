@@ -1,7 +1,7 @@
 use crate::{
     Diagnostic, Source,
     config::{DocumentConfig, js_space},
-    parse::{ParsedDocument, RegionKind, label_end, parse},
+    parse::{ParsedDocument, RegionKind, label_end, parse_gfm},
 };
 use std::{collections::HashMap, ops::Range};
 
@@ -43,7 +43,7 @@ fn regions(source: &Source, parsed: &ParsedDocument) -> Vec<(RegionKind, Range<u
     };
     if source.text().contains('\t') {
         let (expanded, offsets) = crate::parse::expanded_tabs(source);
-        let Ok(parsed) = parse(&expanded) else {
+        let Ok(parsed) = parse_gfm(&expanded) else {
             return vec![];
         };
         return select(&parsed)
@@ -99,7 +99,7 @@ fn image_description_links(source: &Source, selected: &mut Vec<(RegionKind, Rang
         // mdast flattens image descriptions to alt text, losing nested links.
         // Reparse the description with a prose prefix and original definitions.
         let candidate = Source::new(format!("x {label}\n\n{definitions}"));
-        let Ok(parsed) = parse(&candidate) else {
+        let Ok(parsed) = parse_gfm(&candidate) else {
             continue;
         };
         selected.extend(

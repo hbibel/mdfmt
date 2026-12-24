@@ -75,6 +75,24 @@ fn calls(dir: &Path) -> String {
 }
 
 #[test]
+fn only_fences_outside_display_math_reach_the_formatter() {
+    let dir = setup(settings());
+    let math = "Price $5.\n\n$$\n```json\n{\"hidden\": true}\n```\n$$";
+    let path = dir.path().join("doc.md");
+    fs::write(&path, format!("{math}\n\n```json\n{RAW}\n```\n")).unwrap();
+    let result = run(dir.path(), &["--format-code", "--write", "doc.md"], "json");
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert_eq!(
+        fs::read_to_string(&path).unwrap(),
+        format!("{math}\n\n```json\n{PRETTY}```\n")
+    );
+    assert!(!calls(dir.path()).contains("hidden"));
+    assert_eq!(calls(dir.path()).matches("CALL ").count(), 2);
+    let second = run(dir.path(), &["--format-code", "--check", "doc.md"], "json");
+    assert_eq!(second.status.code(), Some(0), "{second:?}");
+}
+
+#[test]
 fn successful_formatter_restores_quote_and_list_prefixes() {
     for (opening, prefix, closing) in [
         ("```json\n", "", "```\n"),

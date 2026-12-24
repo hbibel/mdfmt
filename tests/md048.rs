@@ -22,6 +22,20 @@ fn fixed(input: &str, expected: &str, options: Value) {
 }
 
 #[test]
+fn diagnostic_fences_inside_math_do_not_authorize_repairs() {
+    let input = "$$\n~~~\nx\n~~~\n$$\n\n~~~\ny\n~~~\n";
+    let options = json!({"style":"backtick"});
+    let report = format_with_config(
+        input,
+        &FormatOptions { fix: false },
+        &config(options.clone()),
+    )
+    .unwrap();
+    assert_eq!(report.diagnostics.len(), 2);
+    fixed(input, "$$\n~~~\nx\n~~~\n$$\n\n```\ny\n```\n", options);
+}
+
+#[test]
 fn fence_conversion_changes_only_markers_and_avoids_literal_collisions() {
     for (input, expected, options) in [
         (

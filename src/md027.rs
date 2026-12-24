@@ -202,7 +202,7 @@ fn spans_in(source: &Source, parsed: &ParsedDocument) -> Vec<(Range<usize>, bool
 
 fn findings(source: &Source, document: &DocumentConfig) -> Vec<(Range<usize>, Severity)> {
     let (expanded, offsets) = crate::parse::expanded_tabs(source);
-    let Ok(parsed) = parse(&expanded) else {
+    let Ok(parsed) = crate::parse::parse_gfm(&expanded) else {
         return vec![];
     };
     spans_in(&expanded, &parsed)

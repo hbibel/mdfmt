@@ -54,7 +54,7 @@ pub(super) fn recover(source: &Source, parsed: ParsedDocument) -> Result<ParsedD
         offsets.extend(index + 1..=index + ch.len_utf8());
     }
     let diagnostic = source.mapped(text, &offsets);
-    let mut recovered = parse_with_math(&diagnostic, true)?;
+    let mut recovered = parse_with_math(&diagnostic, super::MathMode::Diagnostic)?;
     let diagnostic_base = recovered
         .regions
         .iter()

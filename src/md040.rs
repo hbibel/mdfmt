@@ -1,7 +1,7 @@
 use crate::{
     Diagnostic, Source,
     config::DocumentConfig,
-    parse::{ParsedDocument, RegionKind, parse},
+    parse::{ParsedDocument, RegionKind, parse_gfm},
 };
 
 pub(crate) fn diagnose(
@@ -10,7 +10,7 @@ pub(crate) fn diagnose(
     document: &DocumentConfig,
 ) -> Vec<Diagnostic> {
     let (expanded, offsets) = crate::parse::expanded_tabs(source);
-    let Ok(parsed) = parse(&expanded) else {
+    let Ok(parsed) = parse_gfm(&expanded) else {
         return vec![];
     };
     let mut result = vec![];

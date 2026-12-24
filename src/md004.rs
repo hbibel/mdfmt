@@ -74,7 +74,7 @@ fn findings(source: &Source, parsed: &ParsedDocument, document: &DocumentConfig)
         // A diagnostic-only expanded parse avoids native tab/container boundary
         // disagreements. Marker spans are mapped back; original bytes stay intact.
         let (expanded, offsets) = crate::parse::expanded_tabs(source);
-        let Ok(parsed) = parse(&expanded) else {
+        let Ok(parsed) = crate::parse::parse_gfm(&expanded) else {
             return vec![];
         };
         return findings_in(&expanded, &parsed, document)

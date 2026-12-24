@@ -85,7 +85,7 @@ fn classify_in(source: &Source, parsed: &ParsedDocument) -> Vec<u8> {
 fn classify(source: &Source, parsed: &ParsedDocument) -> Vec<u8> {
     if source.text().contains('\t') {
         let (expanded, _) = crate::parse::expanded_tabs(source);
-        if let Ok(parsed) = parse(&expanded) {
+        if let Ok(parsed) = crate::parse::parse_gfm(&expanded) {
             return classify_in(&expanded, &parsed);
         }
     }

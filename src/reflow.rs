@@ -15,7 +15,7 @@ pub(crate) fn propose(
     document: &DocumentConfig,
 ) -> Vec<Edit> {
     let text = source.text();
-    // GFM reparsing cannot validate upstream math/directives or HTML rendering.
+    // GFM reparsing cannot validate upstream directives or HTML rendering.
     // Preserve these documents until their complete source boundaries are modeled.
     if crate::parse::has_unmodeled_syntax(source, parsed) {
         return vec![];

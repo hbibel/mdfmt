@@ -287,10 +287,58 @@ fn wrapping_does_not_introduce_block_or_inline_syntax() {
 }
 
 #[test]
-fn unsupported_math_and_directive_syntax_is_not_reflowed() {
-    for text in [
-        "$$ alpha beta gamma $$",
+fn dollar_prose_wraps_without_splitting_formulas() {
+    check("Pay $20 to $30.", "Pay $20\nto $30.", 8);
+    check("Use $HOME and $PATH", "Use $HOME\nand $PATH", 9);
+    check(r"Cost \$5 today", "Cost \\$5\ntoday", 8);
+    check("Run `echo $HOME` now", "Run\n`echo $HOME`\nnow", 12);
+    check("Pay $5 for $x + y$", "Pay $5 for\n$x + y$", 10);
+    check("Pay $5 for $ x + y $", "Pay $5 for\n$ x + y $", 10);
+    check(
         "prefix $alpha beta gamma$ tail",
+        "prefix\n$alpha beta gamma$\ntail",
+        10,
+    );
+    check("prefix $$a + b$$ tail", "prefix\n$$a + b$$\ntail", 10);
+    check(
+        "alpha $$ info\n\nbeta gamma",
+        "alpha $$ info\n\nbeta gamma",
+        5,
+    );
+}
+
+#[test]
+fn math_protection_ends_at_its_own_boundary() {
+    for protected in [
+        "$$ alpha beta gamma $$",
+        "before $alpha +\nbeta$ after",
+        "$$\nalpha beta\n\nx + y\n$$",
+        "$$$ info\nalpha beta\n$$\ngamma delta\n$$$$",
+        "> $$\n> x",
+        "- $$\n  alpha beta",
+        "<!-- markdownlint-disable-next-line MD013 -->\nalpha $5 beta",
+    ] {
+        check(
+            &format!("{protected}\n\nalpha beta"),
+            &format!("{protected}\n\nalpha\nbeta"),
+            6,
+        );
+    }
+    check(
+        "alpha beta\n\n$$\ngamma delta",
+        "alpha\nbeta\n\n$$\ngamma delta",
+        6,
+    );
+    check(
+        "> pay $5 for $x + y$\r\n",
+        "> pay $5 for\r\n> $x + y$\r\n",
+        12,
+    );
+}
+
+#[test]
+fn unsupported_directive_syntax_is_not_reflowed() {
+    for text in [
         ":::note alpha beta gamma",
         "::note[alpha beta gamma]",
         "prefix :note[alpha beta gamma] tail",

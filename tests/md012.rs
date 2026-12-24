@@ -42,6 +42,19 @@ fn excess_blank_lines_are_removed_without_changing_blocks() {
 }
 
 #[test]
+fn blank_line_repairs_stay_outside_display_math() {
+    let input = "$$\n\n\nx\n$$\n\n\nend\n";
+    let config = config(json!(true));
+    let report = format_with_config(input, &FormatOptions { fix: false }, &config).unwrap();
+    assert_eq!(report.output, input);
+    assert_eq!(report.diagnostics.len(), 2);
+    let first = format_with_config(input, &FormatOptions::default(), &config).unwrap();
+    assert_eq!(first.output, "$$\n\n\nx\n$$\n\nend\n");
+    let second = format_with_config(&first.output, &FormatOptions::default(), &config).unwrap();
+    assert!(second.edits.is_empty());
+}
+
+#[test]
 fn protected_source_and_semantic_block_boundaries_are_not_repaired() {
     for input in [
         "alpha\n\nbeta\n",

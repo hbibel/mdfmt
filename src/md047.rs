@@ -55,7 +55,7 @@ fn closed_fence(text: &str, parsed: &ParsedDocument, region: &Region) -> bool {
     let Some(opening) = indentation(text) else {
         return false;
     };
-    let Some(marker @ (b'`' | b'~')) = opening.bytes().next() else {
+    let Some(marker @ (b'`' | b'~' | b'$')) = opening.bytes().next() else {
         return false;
     };
     let count = opening.bytes().take_while(|&byte| byte == marker).count();
@@ -78,7 +78,8 @@ fn closed_fence(text: &str, parsed: &ParsedDocument, region: &Region) -> bool {
         return false;
     };
     let closing_count = closing.bytes().take_while(|&byte| byte == marker).count();
-    count >= 3
+    let minimum = if marker == b'$' { 2 } else { 3 };
+    count >= minimum
         && closing_count >= count
         && closing[closing_count..]
             .trim_matches([' ', '\t'])

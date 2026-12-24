@@ -202,7 +202,7 @@ pub(crate) fn diagnostic_list_parse(
     source: &Source,
 ) -> Option<(Source, ParsedDocument, Vec<usize>)> {
     let (mut expanded, offsets) = expanded_tabs(source);
-    let mut parsed = parse(&expanded).ok()?;
+    let mut parsed = parse_gfm(&expanded).ok()?;
     loop {
         let invalid = invalid_list_interruptions(&expanded, &parsed);
         if invalid.is_empty() {
@@ -214,7 +214,7 @@ pub(crate) fn diagnostic_list_parse(
             masked.replace_range(marker..marker + 1, "x");
         }
         expanded = expanded.derive(masked);
-        parsed = parse(&expanded).ok()?;
+        parsed = parse_gfm(&expanded).ok()?;
     }
 }
 
@@ -223,11 +223,10 @@ pub(crate) fn has_unmodeled_syntax(source: &Source, parsed: &ParsedDocument) -> 
         || parsed.regions.iter().any(|region| {
             let literal = &source.text()[region.span.clone()];
             (region.kind == RegionKind::Paragraph
-                && (literal.contains('$')
-                    || literal
-                        .as_bytes()
-                        .windows(2)
-                        .any(|pair| pair[0] == b':' && pair[1].is_ascii_alphabetic())))
+                && literal
+                    .as_bytes()
+                    .windows(2)
+                    .any(|pair| pair[0] == b':' && pair[1].is_ascii_alphabetic()))
                 || (region.kind == RegionKind::Html && !literal.starts_with("<!--"))
         })
 }
@@ -493,8 +492,23 @@ pub(crate) fn mdast(text: &str, options: &markdown::ParseOptions) -> Result<Node
 }
 
 pub(crate) fn parse(source: &Source) -> Result<ParsedDocument, String> {
-    let mut parsed = parse_with_math(source, false)?;
+    let mut parsed = parse_with_tables(source, MathMode::Formatting)?;
     math::protect(source, &mut parsed);
+    Ok(parsed)
+}
+
+pub(crate) fn parse_gfm(source: &Source) -> Result<ParsedDocument, String> {
+    parse_with_tables(source, MathMode::Off)
+}
+
+enum MathMode {
+    Off,
+    Formatting,
+    Diagnostic,
+}
+
+fn parse_with_tables(source: &Source, mode: MathMode) -> Result<ParsedDocument, String> {
+    let mut parsed = parse_with_math(source, mode)?;
     if !table_flow::candidates(source, &parsed).is_empty() {
         let recovered = parse_flow_diagnostics(source)?;
         for region in recovered
@@ -519,10 +533,10 @@ pub(crate) fn parse(source: &Source) -> Result<ParsedDocument, String> {
 }
 
 pub(crate) fn parse_flow_diagnostics(source: &Source) -> Result<ParsedDocument, String> {
-    table_flow::recover(source, parse_with_math(source, true)?)
+    table_flow::recover(source, parse_with_math(source, MathMode::Diagnostic)?)
 }
 
-fn parse_with_math(source: &Source, math_flow: bool) -> Result<ParsedDocument, String> {
+fn parse_with_math(source: &Source, mode: MathMode) -> Result<ParsedDocument, String> {
     let text = source.text();
     if !source.metadata_stable(text) {
         return Err("candidate changes configured front-matter recognition".into());
@@ -559,8 +573,8 @@ fn parse_with_math(source: &Source, math_flow: bool) -> Result<ParsedDocument, S
             .map_or(bom, |m| offsets[m.end()])
     };
     let mut options = markdown::ParseOptions::gfm();
-    options.constructs.math_flow = math_flow;
-    options.constructs.math_text = math_flow;
+    options.constructs.math_flow = !matches!(mode, MathMode::Off);
+    options.constructs.math_text = matches!(mode, MathMode::Diagnostic);
     let root = mdast(&text[front_end..], &options)?;
     let mut parsed = ParsedDocument {
         tree: root.clone(),

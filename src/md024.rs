@@ -1,7 +1,7 @@
 use crate::{
     Diagnostic, Source,
     config::{DocumentConfig, js_space},
-    parse::{ParsedDocument, RegionKind, parse},
+    parse::{ParsedDocument, RegionKind, parse_gfm},
 };
 use markdown::mdast::Node;
 use std::collections::HashSet;
@@ -127,7 +127,7 @@ pub(crate) fn headings_in(
 pub(crate) fn headings(source: &Source, parsed: &ParsedDocument) -> Vec<Heading> {
     if source.text().contains('\t') {
         let (expanded, offsets) = crate::parse::expanded_tabs(source);
-        match parse(&expanded) {
+        match parse_gfm(&expanded) {
             Ok(parsed) => headings_in(source, &parsed, Some(&offsets)),
             Err(_) => vec![],
         }
